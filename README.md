@@ -4,6 +4,8 @@ A **start-at-login switch** for the DeepSeek Harness desktop app. It adds one ro
 
 [中文](./README.zh.md) | English
 
+> ⚠️ **Not tested on DSH 0.3.0-rc.1 yet.** Only DSH `0.2.2-rc.5` has been verified. The package declares `>=0.2.2-rc.5 <0.4.0`, so a 0.3 install is accepted by the compatibility gate — if anything breaks there, please open an issue.
+
 ## Features
 
 - **Start at login switch** — registered through the official `settings.general.item` slot, right after “Keyboard shortcuts”
