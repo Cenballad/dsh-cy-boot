@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Autostart",
+    "description": "Adds a Start at login switch to Settings > General, with a start-delay picker underneath: immediately / 5s / 10s / 20s / 30s.",
+    "detail": "docs/DETAIL.md"
+  }
+}

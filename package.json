@@ -1,0 +1,48 @@
+{
+  "name": "dsh-autostart",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "DSH 桌面版的开机自启动开关，支持可选启动延迟（直接启动 / 5 / 10 / 20 / 30 秒）。 | Start DeepSeek Harness when you sign in to Windows, with an optional start delay.",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "autostart",
+    "startup",
+    "windows",
+    "settings"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "engines": {
+      "dsh": ">=0.2.2-rc.5 <0.4.0"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}
