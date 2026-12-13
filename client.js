@@ -1,9 +1,9 @@
-/* eslint-disable */
+﻿/* eslint-disable */
 /**
- * @local/dsh-autostart — 浏览器半体：设置 →「通用设置」里的一行「开机自启动」开关 + 延迟档位。
+ * dsh-cy-boot — 浏览器半体：设置 →「通用设置」里的一行「开机自启动」开关 + 延迟档位。
  *
  * 这一行注册进 `settings.general.item`（通用设置里的偏好行）。开关与延迟都写宿主
- * `/api/dsh-autostart/config`，宿主在 Windows「启动」文件夹里落地/删除 .vbs：
+ * `/api/cy-boot/config`，宿主在 Windows「启动」文件夹里落地/删除 .vbs：
  *   登录 → WScript.Sleep N 秒 → 启动 DeepSeek Harness 桌面版。
  *
  * 延迟提供四档预设（5s / 10s / 20s / 30s）加一个「直接启动」（0s）。
@@ -13,7 +13,7 @@
  */
 
 window.__ModuleLoader__.load({
-  id: 'dsh-autostart',
+  id: 'dsh-cy-boot',
   factory: (require) => {
     const exports = {}
 
@@ -67,7 +67,7 @@ window.__ModuleLoader__.load({
 
     /* ================================ 国际化 ================================ */
 
-    const I18N_NS = 'dsh-autostart'
+    const I18N_NS = 'dsh-cy-boot'
 
     const I18N_ZH = {
       'row.title': '开机自启动',
@@ -122,8 +122,8 @@ window.__ModuleLoader__.load({
     /* ================================ 接口 ================================ */
 
     const API = {
-      state: '/api/dsh-autostart/state',
-      config: '/api/dsh-autostart/config',
+      state: '/api/cy-boot/state',
+      config: '/api/cy-boot/config',
     }
 
     async function request(path, options) {

@@ -1,100 +1,98 @@
-# dsh-autostart
+﻿# dsh-cy-boot
 
-DeepSeek Harness（桌面版）的**开机自启动开关**：在 **设置 → 通用设置** 里加一行开关，打开后登录 Windows 时自动启动 DSH；开关下方还能选启动延迟。
+A **start-at-login switch** for the DeepSeek Harness desktop app. It adds one row to **Settings → General**; turn it on and DSH starts when you sign in to Windows — with an optional start delay.
 
-English | [English](./README.en.md)
+[中文](./README.zh.md) | English
 
-## 功能
+## Features
 
-- **开机自启动开关**：注册进宿主官方槽位 `settings.general.item`，位置在「快捷键」之后
-- **可选启动延迟**：直接启动 / 5 秒 / 10 秒 / 20 秒 / 30 秒，点一下立即生效，启动脚本按新延迟重写
-- **关掉即收起**：开关关闭时延迟档位自动隐藏，不留占位
-- **不写注册表、不需要管理员权限**：开机启动项是 Windows「启动」文件夹里的一个 `.vbs`
-- **只对本机开放**：插件路由仅接受回环地址（`127.0.0.1` / `::1`）的请求，不对外网暴露
+- **Start at login switch** — registered through the official `settings.general.item` slot, right after “Keyboard shortcuts”
+- **Optional start delay** — Immediately / 5s / 10s / 20s / 30s; one click applies it and rewrites the launcher
+- **Collapses when off** — the delay picker only shows while the switch is on
+- **No registry, no admin rights** — the startup entry is a `.vbs` file in the Windows Startup folder
+- **Loopback-only API** — `/api/cy-boot/*` accepts `127.0.0.1` / `::1` requests only
 
-## 安装
+## Install
 
-### 从 GitHub 安装
-
-```bash
-dsh plugin --profile web add github:<你的用户名>/dsh-autostart
-```
-
-### 本地目录（开发调试）
+### From GitHub
 
 ```bash
-dsh plugin --profile web add link:/path/to/dsh-autostart
+dsh plugin --profile web add github:<your-name>/dsh-cy-boot
 ```
 
-安装后重启 `dsh web`（或重启桌面版）使插件挂载。本包没有构建步骤、没有 devDependencies，GitHub 直装不会触发 `prepare` 编译。
+### From a local directory (development)
 
-### 手动安装
+```bash
+dsh plugin --profile web add link:/path/to/dsh-cy-boot
+```
 
-把目录放进 profile 的 `node_modules`，并在 profile 的 `cordis.patch.yml` 里追加：
+Restart `dsh web` (or the desktop app) after installing. The package has no build step and no devDependencies, so a GitHub install never triggers a `prepare` build.
+
+### Manual
+
+Copy the folder into the profile's `node_modules` and append to the profile's `cordis.patch.yml`:
 
 ```yaml
 - insert:
     - id: autostart
-      name: 'dsh-autostart'
+      name: 'dsh-cy-boot'
 ```
 
-## 使用
+## Usage
 
-1. 打开 **设置 → 通用设置**
-2. 找到「开机自启动」，打开右侧开关
-3. 开关下方选择启动延迟：`直接启动` / `5 秒` / `10 秒` / `20 秒` / `30 秒`
+1. Open **Settings → General**
+2. Find “Start at login” and flip the switch
+3. Pick a start delay below it: `Immediately` / `5s` / `10s` / `20s` / `30s`
 
-说明文案会跟着档位变化（如「登录 Windows 后约 10 秒自动启动 DeepSeek Harness」，选直接启动则变成「立即启动」）。
+The description follows the selected delay (“Starts DeepSeek Harness about 10 seconds after you sign in to Windows”, or “as soon as you sign in” for Immediately).
 
-## 它改了什么
+## What it changes
 
-只在两处落东西，都可逆：
+Only two things, both reversible:
 
-| 位置 | 内容 |
+| Path | Content |
 |---|---|
-| `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\DeepSeek-Harness-autostart.vbs` | 启动脚本，内容如下 |
-| `<DSH_HOME>/dsh-autostart/state.json` | 开关与延迟（`{"enabled":true,"delaySeconds":10}`） |
+| `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\DeepSeek-Harness-autostart.vbs` | launcher script |
+| `<DSH_HOME>/dsh-cy-boot/state.json` | switch + delay, e.g. `{"enabled":true,"delaySeconds":10}` |
 
-启动脚本全文（延迟 10 秒时）：
+Launcher script (10-second delay):
 
 ```vbscript
-' DeepSeek Harness autostart launcher - written by the DSH dsh-autostart plugin.
+' DeepSeek Harness autostart launcher - written by the DSH dsh-cy-boot plugin.
 ' Delete this file, or turn the switch off in Settings, to stop it.
 WScript.Sleep 10000
 CreateObject("WScript.Shell").Run """C:\APP\DeepSeek Harness\DeepSeek Harness.exe""", 1, False
 ```
 
-开关关闭时会删除该脚本；宿主启动时也会按 `state.json` 补齐或清理，保持盘上状态一致。
+Turning the switch off deletes the script; the host also reconciles disk state from `state.json` on startup.
 
-## 兼容性
+## Compatibility
 
-- **仅 Windows 桌面版**（Electron 宿主）；`dsh web` 的 Node 宿主下开关会显示「当前宿主不支持」，不写任何启动项
+- **Windows desktop (Electron host) only**; under a `dsh web` Node host the row reports “This host cannot manage it” and writes nothing
 - Node.js `>=22.19.0`
-- 声明适配 DSH `>=0.2.2-rc.5 <0.4.0`（0.3.x 尚未实测，欢迎反馈）
+- Declares DSH `>=0.2.2-rc.5 <0.4.0` (0.3.x untested — feedback welcome)
 
-## 安全说明
+## Security
 
-- 路由围栏：仅回环地址（`127.0.0.1` / `::1`）可调用 `/api/dsh-autostart/*`
-- 不联网、不上报、不读任何凭据
-- 启动脚本没有隐藏窗口、没有提权、没有常驻进程
+- Loopback-only guard on every route (`127.0.0.1` / `::1`)
+- No network calls, no telemetry, no credential access
+- The launcher has no hidden window, no elevation, no resident process
 
-## 开发
+## Development
 
 ```bash
 node --check index.js
 node --check client.js
 ```
 
-目录结构：
-
-| 文件 | 作用 |
+| File | Role |
 |---|---|
-| `index.js` | 宿主半体：维护 `.vbs`、提供 `/api/dsh-autostart/*` 路由 |
-| `client.js` | 浏览器半体：注册 `settings.general.item` 行（开关 + 延迟档位） |
-| `cordis.patch.yml` | bundle patch，插入 `autostart` 行 |
-| `locale/*.json` | 插件页标题与描述 |
-| `docs/DETAIL.md` | 插件详情页长文 |
-| `icon.svg` | 插件图标 |
+| `index.js` | host half: maintains the `.vbs`, serves `/api/cy-boot/*` |
+| `client.js` | browser half: registers the `settings.general.item` row (switch + delay picker) |
+| `cordis.patch.yml` | bundle patch inserting the `autostart` row |
+| `locale/*.json` | plugin page title and description |
+| `docs/DETAIL.md` | long-form detail document |
+| `icon.svg` | plugin icon |
 
 ## License
 

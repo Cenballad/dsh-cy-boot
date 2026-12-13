@@ -1,5 +1,5 @@
 {
-  "name": "dsh-autostart",
+  "name": "dsh-cy-boot",
   "version": "0.2.0",
   "type": "module",
   "description": "DSH 桌面版的开机自启动开关，支持可选启动延迟（直接启动 / 5 / 10 / 20 / 30 秒）。 | Start DeepSeek Harness when you sign in to Windows, with an optional start delay.",
@@ -30,7 +30,7 @@
     "docs",
     "icon.svg",
     "README.md",
-    "README.en.md",
+    "README.zh.md",
     "LICENSE"
   ],
   "dsh": {

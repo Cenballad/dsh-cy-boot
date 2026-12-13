@@ -1,13 +1,13 @@
-/**
- * @local/dsh-autostart — 宿主半体。
+﻿/**
+ * dsh-cy-boot — 宿主半体。
  *
  * 做两件事：
  *   1. 维护 Windows「启动」文件夹里的一个 .vbs 启动脚本：登录后先 Sleep 若干秒，
  *      再拉起 DeepSeek Harness 桌面版；关掉开关就删掉这个脚本。
- *   2. 给浏览器半体（./client）提供 /api/dsh-autostart/* 路由：读状态、改状态。
+ *   2. 给浏览器半体（./client）提供 /api/cy-boot/* 路由：读状态、改状态。
  *
- * 状态文件：<DSH home>/dsh-autostart/state.json，形如 { "enabled": true, "delaySeconds": 10 }。
- * 启动脚本：%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\DeepSeek-Harness-autostart.vbs
+ * 状态文件：<DSH home>/dsh-cy-boot/state.json，形如 { "enabled": true, "delaySeconds": 10 }。
+ * 启动脚本：%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\DeepSeek-Harness-cy-boot.vbs
  *   —— 放在「启动」文件夹里由 Windows 登录时自动执行，不需要写注册表、不需要管理员权限。
  *
  * 仅支持 DSH 桌面版（Electron 宿主）；在 `dsh web` 的 Node 宿主下不注册任何启动项，
@@ -19,13 +19,17 @@ import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 /** 插件日志前缀。 */
-const LOG = '[dsh-autostart]'
+const LOG = '[dsh-cy-boot]'
 /** 启动延迟的合法区间（秒）。 */
 const MAX_DELAY_SECONDS = 600
-/** 未配置时的默认延迟：用户要的「开机 10 秒之后再启动」。 */
+/** 未配置时的默认延迟：开机 10 秒之后再启动。 */
 const DEFAULT_DELAY_SECONDS = 10
 /** 启动脚本文件名；同时作为「是否已启用」的判定依据。 */
-const STARTUP_FILE_NAME = 'DeepSeek-Harness-autostart.vbs'
+const STARTUP_FILE_NAME = 'DeepSeek-Harness-cy-boot.vbs'
+/** 旧版本（dsh-autostart）留下的启动脚本名：reconcile 时顺手清掉，避免重复拉起。 */
+const LEGACY_STARTUP_FILE_NAME = 'DeepSeek-Harness-autostart.vbs'
+/** 旧版本的状态目录名：新目录没有状态文件时读它做一次迁移。 */
+const LEGACY_STATE_DIR = 'dsh-autostart'
 /** 请求体上限。 */
 const MAX_JSON_BODY_BYTES = 64 * 1024
 
@@ -37,7 +41,7 @@ function dshHome() {
 
 /** 状态目录与状态文件。 */
 function stateFile() {
-  return join(dshHome(), 'dsh-autostart', 'state.json')
+  return join(dshHome(), 'dsh-cy-boot', 'state.json')
 }
 
 /** Windows「启动」文件夹。 */
@@ -77,22 +81,35 @@ function unsupportedReason() {
 }
 
 /**
- * 读状态文件。
+ * 解析一个状态文件。
+ * @param {string} file - 状态文件路径
+ * @returns {{ enabled: boolean, delaySeconds: number }}
+ */
+function parseStateFile(file) {
+  const parsed = JSON.parse(readFileSync(file, 'utf8'))
+  const enabled = parsed !== null && typeof parsed === 'object' && parsed.enabled === true
+  const delay = parsed !== null && typeof parsed === 'object' && Number.isInteger(parsed.delaySeconds)
+    ? parsed.delaySeconds
+    : DEFAULT_DELAY_SECONDS
+  return {
+    enabled,
+    delaySeconds: delay >= 0 && delay <= MAX_DELAY_SECONDS ? delay : DEFAULT_DELAY_SECONDS,
+  }
+}
+
+/**
+ * 读状态文件；新目录没有时回退到旧版本目录（dsh-autostart）读一次。
  * @returns {{ enabled: boolean, delaySeconds: number }}
  */
 function readState() {
   try {
-    const parsed = JSON.parse(readFileSync(stateFile(), 'utf8'))
-    const enabled = parsed !== null && typeof parsed === 'object' && parsed.enabled === true
-    const delay = parsed !== null && typeof parsed === 'object' && Number.isInteger(parsed.delaySeconds)
-      ? parsed.delaySeconds
-      : DEFAULT_DELAY_SECONDS
-    return {
-      enabled,
-      delaySeconds: delay >= 0 && delay <= MAX_DELAY_SECONDS ? delay : DEFAULT_DELAY_SECONDS,
-    }
+    return parseStateFile(stateFile())
   } catch {
-    return { enabled: false, delaySeconds: DEFAULT_DELAY_SECONDS }
+    try {
+      return parseStateFile(join(dshHome(), LEGACY_STATE_DIR, 'state.json'))
+    } catch {
+      return { enabled: false, delaySeconds: DEFAULT_DELAY_SECONDS }
+    }
   }
 }
 
@@ -126,7 +143,7 @@ function writeState(state) {
 function launcherSource(exe, delaySeconds) {
   const command = '"""' + exe + '"""'
   return [
-    "' DeepSeek Harness autostart launcher - written by the DSH dsh-autostart plugin.",
+    "' DeepSeek Harness autostart launcher - written by the DSH dsh-cy-boot plugin.",
     "' Delete this file, or turn the switch off in Settings, to stop it.",
     'WScript.Sleep ' + String(delaySeconds * 1000),
     'CreateObject("WScript.Shell").Run ' + command + ', 1, False',
@@ -142,6 +159,8 @@ function launcherSource(exe, delaySeconds) {
 function reconcile(state) {
   const exe = desktopExecutable()
   if (exe === undefined) throw new Error('unsupported host: ' + unsupportedReason())
+  // 旧版本（dsh-autostart）的启动脚本先清掉，避免新旧两个脚本同时拉起应用。
+  rmSync(join(startupDir(), LEGACY_STARTUP_FILE_NAME), { force: true })
   if (!state.enabled) {
     rmSync(startupFile(), { force: true })
     return startupFile()
@@ -244,7 +263,7 @@ function makeRoutes() {
   return [
     {
       kind: 'exact',
-      path: '/api/dsh-autostart/state',
+      path: '/api/cy-boot/state',
       handler: async (req, res) => {
         if (!guard(req, res, 'GET')) return
         writeJson(res, 200, { ok: true, ...publicState() })
@@ -252,7 +271,7 @@ function makeRoutes() {
     },
     {
       kind: 'exact',
-      path: '/api/dsh-autostart/config',
+      path: '/api/cy-boot/config',
       handler: async (req, res) => {
         if (!guard(req, res, 'POST')) return
         const body = await readJsonBody(req)
@@ -322,6 +341,6 @@ export function apply(ctx) {
           }
         }
       }
-    }, 'dsh-autostart: routes')
+    }, 'dsh-cy-boot: routes')
   })
 }
