@@ -1,4 +1,4 @@
-# 依赖
+﻿# 依赖
 node_modules/
 
 # 运行时产物（正常情况下不落盘到仓库，防御性忽略）
@@ -9,3 +9,6 @@ state.json
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# 本地记忆库（memsearch 运行时产物）
+.memsearch/

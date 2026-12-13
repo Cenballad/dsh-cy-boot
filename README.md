@@ -4,7 +4,7 @@ A **start-at-login switch** for the DeepSeek Harness desktop app. It adds one ro
 
 [中文](./README.zh.md) | English
 
-> ⚠️ **Not tested on DSH 0.3.0-rc.1 yet.** Only DSH `0.2.2-rc.5` has been verified. The package declares `>=0.2.2-rc.5 <0.4.0`, so a 0.3 install is accepted by the compatibility gate — if anything breaks there, please open an issue.
+> ✅ **Smoke-tested on DSH 0.3.0-rc.1.** On an isolated 0.3 web instance the settings row renders and the host route answers. Windows **desktop** behavior (writing the startup entry) has only been verified on 0.2.2-rc.5 so far.
 
 ## Features
 
@@ -72,7 +72,7 @@ Turning the switch off deletes the script; the host also reconciles disk state f
 
 - **Windows desktop (Electron host) only**; under a `dsh web` Node host the row reports “This host cannot manage it” and writes nothing
 - Node.js `>=22.19.0`
-- Declares DSH `>=0.2.2-rc.5 <0.4.0` (0.3.x untested — feedback welcome)
+- Declares DSH `>=0.2.2-rc.5 <0.4.0` (0.3.0-rc.1 smoke-tested on a web host; Windows desktop behavior verified on 0.2.2-rc.5)
 
 ## Security
 
