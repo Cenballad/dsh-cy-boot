@@ -1,4 +1,4 @@
-﻿# dsh-cy-boot
+# dsh-cy-boot
 
 DeepSeek Harness（桌面版）的**开机自启动开关**：在 **设置 → 通用设置** 里加一行开关，打开后登录 Windows 时自动启动 DSH；开关下方还能选启动延迟。
 

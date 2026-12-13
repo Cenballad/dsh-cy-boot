@@ -1,4 +1,4 @@
-﻿/* eslint-disable */
+/* eslint-disable */
 /**
  * dsh-cy-boot — 浏览器半体：设置 →「通用设置」里的一行「开机自启动」开关 + 延迟档位。
  *

@@ -1,4 +1,4 @@
-﻿# dsh-cy-boot
+# dsh-cy-boot
 
 A **start-at-login switch** for the DeepSeek Harness desktop app. It adds one row to **Settings → General**; turn it on and DSH starts when you sign in to Windows — with an optional start delay.
 
