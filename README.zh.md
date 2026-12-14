@@ -4,7 +4,7 @@ DeepSeek Harness（桌面版）的**开机自启动开关**：在 **设置 → �
 
 [English](./README.md) | 中文
 
-> ✅ **已在 DSH 0.3.0-rc.1 上做过冒烟测试。** 在隔离的 0.3 web 实例里，设置页那一行正常渲染、宿主路由正常响应。但 Windows **桌面版**写启动项的行为目前只在 0.2.2-rc.5 上验证过。
+> ✅ **已在 DSH 0.3.0-rc.2 上测试通过。** 设置页那一行正常渲染、宿主路由正常响应，Windows **桌面版**写入启动项的行为也已验证通过；0.2.2-rc.5 同样可用。
 
 ## 功能
 
@@ -72,7 +72,7 @@ CreateObject("WScript.Shell").Run """C:\APP\DeepSeek Harness\DeepSeek Harness.ex
 
 - **仅 Windows 桌面版**（Electron 宿主）；`dsh web` 的 Node 宿主下开关会显示「当前宿主不支持」，不写任何启动项
 - Node.js `>=22.19.0`
-- 声明适配 DSH `>=0.2.2-rc.5 <0.4.0`（0.3.0-rc.1 已在 web 宿主上做过冒烟测试；Windows 桌面版行为基于 0.2.2-rc.5 验证）
+- 声明适配 DSH `>=0.2.2-rc.5 <0.4.0`（0.3.0-rc.2 已在 Windows 桌面版上实测通过；0.2.2-rc.5 同样可用）
 
 ## 安全说明
 
